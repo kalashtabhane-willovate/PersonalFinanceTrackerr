@@ -1,0 +1,8 @@
+import { useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import { useAuth } from '../context/AuthContext'
+export default function Auth({ mode }) {
+  const {login,register}=useAuth(), nav=useNavigate(), [fullName,setName]=useState(''),[email,setEmail]=useState(''),[password,setPassword]=useState(''),[error,setError]=useState(''),[busy,setBusy]=useState(false)
+  const submit=async e=>{e.preventDefault();setError('');setBusy(true);try{mode==='login'?await login(email,password):await register(fullName,email,password);nav('/')}catch(err){setError(err.response?.data?.message || 'Unable to complete request. Check API connection and details.')}finally{setBusy(false)}}
+  return <div className="auth-page"><div className="auth-card"><div className="brand">◈ FinTrack</div><h1>{mode==='login'?'Welcome back':'Create your account'}</h1><p className="muted">Your personal money, made clearer.</p><form onSubmit={submit}>{mode==='register'&&<label>Full name<input required minLength="2" maxLength="80" value={fullName} onChange={e=>setName(e.target.value)}/></label>}<label>Email<input required type="email" value={email} onChange={e=>setEmail(e.target.value)}/></label><label>Password<input required minLength="8" type="password" value={password} onChange={e=>setPassword(e.target.value)}/></label>{error&&<div className="error">{error}</div>}<button className="btn full" disabled={busy}>{busy?'Please wait...':mode==='login'?'Sign in':'Create account'}</button></form><p className="auth-switch">{mode==='login'?"Don't have an account? ":"Already registered? "}<Link to={mode==='login'?'/register':'/login'}>{mode==='login'?'Create one':'Sign in'}</Link></p></div></div>
+}
